@@ -1898,8 +1898,9 @@ html[data-theme="dark"] .app-header {
  * -------------------------------------------------------------------------- */
 dialog {
   width: min(94vw, 600px);
-  max-height: 86vh;
-  max-height: 86dvh;
+  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+  max-height: calc(88vh - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(88dvh - var(--safe-top) - var(--safe-bottom));
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
@@ -1907,6 +1908,7 @@ dialog {
   color: var(--ink);
   box-shadow: var(--shadow-lg);
   margin: auto;
+  overflow: hidden;
 }
 
 dialog[open] {
@@ -1929,31 +1931,42 @@ dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
 
 .dialog-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
+  min-width: 0;
+  flex: 1;
 }
 
 .dialog-body {
-  padding: 14px 16px;
+  padding: 12px 14px 20px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dialog-body code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 12px;
 }
 
 .dialog-foot {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   padding-bottom: max(12px, var(--safe-bottom));
   border-top: 1px solid var(--line);
   flex-shrink: 0;
+  background: var(--bg-elev);
 }
 
 /* 弹窗内部表单与图鉴列表 */
@@ -2006,23 +2019,31 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 0;
   border-bottom: 1px dashed var(--line);
+}
+
+.setting-row > div {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .setting-row-label {
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .setting-row-sub {
   font-size: 12px;
   color: var(--ink-muted);
+  line-height: 1.35;
+  margin-top: 2px;
 }
 
 .toggle-btn {
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
   background: var(--bg-soft);
   border: 1px solid var(--line-strong);
@@ -2030,6 +2051,7 @@ dialog::backdrop {
   font-weight: 700;
   min-height: 44px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .toggle-btn.is-on {
@@ -2044,18 +2066,47 @@ dialog::backdrop {
   background: var(--bg-soft);
   border: 1px solid var(--line-strong);
   min-height: 44px;
+  font-size: 16px;
+  max-width: 46%;
+  flex-shrink: 0;
+}
+
+.import-file-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.import-file-input {
+  width: 100%;
+  max-width: 100%;
+  font-size: 14px;
 }
 
 .import-textarea {
   width: 100%;
-  min-height: 110px;
+  max-width: 100%;
+  min-height: 100px;
   padding: 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-soft);
   border: 1px solid var(--line-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: 16px;
   margin-top: 8px;
+}
+
+.import-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.import-actions button {
+  flex: 1 1 130px;
 }
 
 .import-status {
@@ -2193,6 +2244,14 @@ dialog::backdrop {
 @media (max-width: 480px) {
   html {
     scroll-padding-top: calc(108px + var(--safe-top));
+  }
+
+  dialog {
+    width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+    max-width: none;
+    height: calc(90vh - var(--safe-top) - var(--safe-bottom));
+    height: calc(90dvh - var(--safe-top) - var(--safe-bottom));
+    max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom));
   }
 
   .app-header {

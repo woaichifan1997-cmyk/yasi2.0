@@ -3743,6 +3743,15 @@
   function bootstrap() {
     setupDialogFallbacks();
     bindGlobalEvents();
+    try {
+      if (root.navigator && root.navigator.serviceWorker && typeof root.navigator.serviceWorker.getRegistrations === 'function') {
+        root.navigator.serviceWorker.getRegistrations().then(function (regs) {
+          for (var i = 0; i < regs.length; i += 1) {
+            if (regs[i] && typeof regs[i].update === 'function') regs[i].update();
+          }
+        }).catch(function () {});
+      }
+    } catch (err) {}
     StorageHub.init().then(function () {
       state.settings = StorageHub.getSettings();
       applyTheme(state.settings.theme);

@@ -320,11 +320,11 @@
           <button type="button" class="text-btn" id="btn-export-progress">导出进度</button>
         </div>
         <p class="setting-row-sub">支持完整四维对象 <code>{ words, roots, phonics, syntax }</code> 或简化词表数组 <code>[{ word, zh, ipa, synonym, collocation, mnemonic }]</code>。</p>
-        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <input type="file" id="import-file-input" accept=".json,application/json" aria-label="选择 JSON 题库文件">
+        <div class="import-file-row">
+          <input type="file" id="import-file-input" class="import-file-input" accept=".json,application/json" aria-label="选择 JSON 题库文件">
         </div>
         <textarea id="import-textarea" class="import-textarea" placeholder='粘贴 JSON，例如：[{"word":"mitigate","zh":"缓解","ipa":"/ˈmɪtɪɡeɪt/","synonym":"lessen","collocation":"mitigate risk","mnemonic":"压下灾害势头"}]'></textarea>
-        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="import-actions">
           <button type="button" class="primary-btn" id="btn-apply-import">校验并导入题库</button>
           <button type="button" class="secondary-btn" id="btn-clear-import">清空自定义导入</button>
         </div>

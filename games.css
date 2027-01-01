@@ -1894,13 +1894,16 @@ html[data-theme="dark"] .app-header {
 }
 
 /* --------------------------------------------------------------------------
- * 原生 <dialog> 弹窗（遵循 Modern Web Guidance & iOS 16 兼容）
+ * 原生 <dialog> 弹窗（iOS 16 Safari 稳定滚动模式：dialog 自身滚动 + sticky 头尾）
  * -------------------------------------------------------------------------- */
-dialog {
-  width: min(94vw, 600px);
-  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
-  max-height: calc(88vh - var(--safe-top) - var(--safe-bottom));
-  max-height: calc(88dvh - var(--safe-top) - var(--safe-bottom));
+dialog,
+dialog:modal {
+  box-sizing: border-box;
+  width: min(92vw, 560px);
+  max-width: calc(100vw - 20px);
+  height: auto;
+  max-height: 80vh;
+  max-height: 80dvh;
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
@@ -1908,16 +1911,14 @@ dialog {
   color: var(--ink);
   box-shadow: var(--shadow-lg);
   margin: auto;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-dialog:modal {
-  overscroll-behavior: contain;
+  display: block;
 }
 
 dialog::backdrop {
@@ -1927,13 +1928,16 @@ dialog::backdrop {
 }
 
 .dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px;
+  background: var(--bg-elev);
   border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
 }
 
 .dialog-title {
@@ -1945,11 +1949,6 @@ dialog::backdrop {
 
 .dialog-body {
   padding: 12px 14px 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .dialog-body code {
@@ -1959,14 +1958,22 @@ dialog::backdrop {
 }
 
 .dialog-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 10px 14px;
-  padding-bottom: max(12px, var(--safe-bottom));
   border-top: 1px solid var(--line);
-  flex-shrink: 0;
   background: var(--bg-elev);
+}
+
+.dialog-version {
+  font-size: 12px;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 弹窗内部表单与图鉴列表 */
@@ -2017,16 +2024,17 @@ dialog::backdrop {
 
 .setting-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   padding: 10px 0;
   border-bottom: 1px dashed var(--line);
 }
 
 .setting-row > div {
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 170px;
 }
 
 .setting-row-label {
@@ -2246,12 +2254,12 @@ dialog::backdrop {
     scroll-padding-top: calc(108px + var(--safe-top));
   }
 
-  dialog {
-    width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
-    max-width: none;
-    height: calc(90vh - var(--safe-top) - var(--safe-bottom));
-    height: calc(90dvh - var(--safe-top) - var(--safe-bottom));
-    max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom));
+  dialog,
+  dialog:modal {
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    max-height: 80vh;
+    max-height: 80dvh;
   }
 
   .app-header {

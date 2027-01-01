@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>雅思四维复习小游戏中心</title>
+  <meta name="description" content="兼容 iOS 16、完全离线的雅思词根、音标、语法、词汇四维复习小游戏中心">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="雅思四维游乐场">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12161e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c06e0c'/%3E%3Cpath d='M18 46L32 16l14 30h-7l-3-7H28l-3 7h-7zm12-13h4l-2-5-2 5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23c06e0c'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='88' font-family='sans-serif' font-weight='800' fill='%23fff'%3EI4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./games.css">
+</head>
+<body>
+  <header class="app-header" id="app-header">
+    <div class="header-left">
+      <a href="./index.html" class="icon-btn host-home-btn" id="btn-host-home" aria-label="返回雅思主应用" title="返回主 App" hidden>← 主App</a>
+      <button type="button" class="icon-btn" id="btn-back" aria-label="返回游戏中心" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+      <div class="brand-mark" id="brand-mark" aria-hidden="true">I4</div>
+      <div class="header-title-wrap">
+        <h1 class="header-title" id="header-title">雅思四维小游戏</h1>
+        <p class="header-subtitle" id="header-subtitle">离线记忆 · 玩到全会</p>
+      </div>
+    </div>
+
+    <div class="header-actions" role="toolbar" aria-label="全局控制">
+      <button type="button" class="icon-btn rate-btn" id="btn-rate" aria-label="切换朗读语速" title="切换朗读语速">1.0x</button>
+      <button type="button" class="icon-btn" id="btn-mute" aria-label="静音开关" aria-pressed="false" title="静音开关">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-codex" aria-label="词根图鉴与掌握度" title="词根图鉴">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-settings" aria-label="设置与题库导入" title="设置与导入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-help" aria-label="玩法与排障帮助" title="玩法帮助">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 视图 1：游戏中心首页 -->
+    <section id="view-hub" class="view-panel" aria-label="游戏中心">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h2 class="hero-heading">四维脑回路 · 无痛记忆</h2>
+            <p class="hero-caption">错题自动触发「回马枪」，连续答对 2 次才算吃透</p>
+          </div>
+          <span class="tag-chip is-roots" id="hub-streak-badge">历史连击 0x</span>
+        </div>
+
+        <div class="stats-strip" aria-label="学习统计">
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-today">0</span>
+            <span class="stat-label">今日已学</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-weak">0</span>
+            <span class="stat-label">待清弱点</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-codex">0/18</span>
+            <span class="stat-label">词根图鉴</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-best">0</span>
+            <span class="stat-label">总最高分</span>
+          </div>
+        </div>
+
+        <span class="mode-bar-label" id="mode-label">选择挑战模式</span>
+        <div class="mode-segment" role="group" aria-labelledby="mode-label">
+          <button type="button" class="mode-btn is-selected" data-mode="zen" aria-pressed="true">
+            <span>禅意</span>
+            <small>无限时 · 稳记</small>
+          </button>
+          <button type="button" class="mode-btn" data-mode="rush" aria-pressed="false">
+            <span>竞速</span>
+            <small id="rush-duration-label">75s · 连击冲分</small>
+          </button>
+          <button type="button" class="mode-btn" data-mode="weakness" aria-pressed="false">
+            <span>弱点</span>
+            <small>锁定错题/到期</small>
+          </button>
+        </div>
+
+        <button type="button" class="mix-cta" id="btn-start-mix">
+          <span>⚡ 无脑混刷</span>
+          <span class="mix-cta-sub">四维自动轮转 · 玩到全会</span>
+        </button>
+      </div>
+
+      <div class="games-grid" id="games-grid" aria-label="四大核心玩法"></div>
+
+      <div class="source-bar" id="source-bar">
+        <div class="source-info">
+          <span class="source-dot" id="source-dot" aria-hidden="true"></span>
+          <span id="source-text">正在检测同源词库与离线存储...</span>
+        </div>
+        <button type="button" class="text-btn" id="btn-quick-import">导入 JSON</button>
+      </div>
+    </section>
+
+    <!-- 视图 2：统一游戏舞台 -->
+    <section id="view-play" class="view-panel" aria-label="游戏舞台" hidden>
+      <div class="play-hud" id="play-hud">
+        <div class="hud-group">
+          <span class="hud-pill" id="hud-game-label">玩法</span>
+          <span class="hud-pill is-mastery" id="hud-progress">0/0</span>
+          <span class="hud-pill is-timer" id="hud-timer" hidden>75s</span>
+          <span class="hud-pill is-requeue" id="hud-requeue" hidden>🔥 回马枪</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-pill" id="hud-score">0 分</span>
+          <span class="hud-pill is-combo" id="hud-combo">1x</span>
+          <button type="button" class="hud-action-btn" id="btn-hint" aria-label="提示">💡 提示</button>
+          <button type="button" class="hud-action-btn" id="btn-ipa-fallback" aria-label="切换音标提示静音降级" aria-pressed="false" hidden>音标提示</button>
+        </div>
+      </div>
+
+      <div class="timer-track" id="timer-track" hidden>
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+
+      <div class="mnemonic-ribbon" id="mnemonic-ribbon" role="status" aria-live="polite">
+        <div class="mnemonic-body">
+          <div class="mnemonic-text">
+            <span class="mnemonic-tag" id="mnemonic-tag">就绪</span>
+            <span id="mnemonic-text">点击任意卡片开始并解锁离线音效</span>
+          </div>
+          <div class="mnemonic-sub" id="mnemonic-sub">答错不罚站，口诀即刻弹出并在 2 题后重练</div>
+        </div>
+        <button type="button" class="ribbon-speak-btn" id="btn-ribbon-speak" aria-label="朗读当前提示词" title="朗读">🔊</button>
+      </div>
+
+      <div class="game-stage" id="game-stage"></div>
+    </section>
+
+    <!-- 视图 3：闭环结算页 -->
+    <section id="view-result" class="view-panel" aria-label="本局结算" hidden>
+      <div class="result-card">
+        <div class="result-hero">
+          <div class="grade-badge" id="res-grade">S</div>
+          <h2 class="result-title" id="res-title">四维强化完成</h2>
+          <span class="record-pill" id="res-record" hidden>🏆 新纪录！</span>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-tile">
+            <span class="stat-value" id="res-score">0</span>
+            <span class="stat-label">本局得分</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="res-combo">0x</span>
+            <span class="stat-label">最高连击</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="res-mastered">0</span>
+            <span class="stat-label">本局吃透</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="res-acc">100%</span>
+            <span class="stat-label">首答正确率</span>
+          </div>
+        </div>
+
+        <div class="section-block" id="res-weak-section">
+          <div class="section-title">
+            <span>薄弱清单</span>
+            <span class="tag-chip is-requeue" id="res-weak-count">0 项待巩固</span>
+          </div>
+          <ul class="weak-list" id="res-weak-list"></ul>
+        </div>
+
+        <div class="section-block">
+          <div class="srs-box">
+            <p class="srs-desc" id="res-srs-desc">可将本局表现回写至本地 SRS 记录；若检测到同源主 App IndexedDB，将无损合并复习间隔与错次。</p>
+            <button type="button" class="primary-btn is-ok" id="btn-write-srs">📥 回写 SRS 评分</button>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="primary-btn is-roots" id="btn-retry-weak">🔥 即刻重练错题</button>
+          <button type="button" class="primary-btn" id="btn-play-again">🔄 再刷一局</button>
+          <button type="button" class="secondary-btn" id="btn-result-home">🏠 返回中心</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 原生模态弹窗 1：词根图鉴与掌握度 -->
+  <dialog id="dialog-codex" closedby="any" aria-labelledby="codex-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="codex-title">图鉴与四维掌握度</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dialog-codex" aria-label="关闭图鉴">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="tab-row" role="tablist" aria-label="图鉴分类">
+        <button type="button" class="tab-btn is-active" data-codex-tab="roots">词根图鉴</button>
+        <button type="button" class="tab-btn" data-codex-tab="words">核心词库</button>
+        <button type="button" class="tab-btn" data-codex-tab="phonics">辨音词对</button>
+        <button type="button" class="tab-btn" data-codex-tab="syntax">高分句法</button>
+      </div>
+      <div class="codex-list" id="codex-list"></div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="secondary-btn" data-close-dialog="dialog-codex">完成</button>
+    </div>
+  </dialog>
+
+  <!-- 原生模态弹窗 2：设置与 JSON 导入导出 -->
+  <dialog id="dialog-settings" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="settings-title">设置与数据互通</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dialog-settings" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">合成音效（Web Audio）</div>
+          <div class="setting-row-sub">答对递增音阶、连击与小车发车音效</div>
+        </div>
+        <button type="button" class="toggle-btn is-on" id="set-sfx">已开启</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">语音朗读（speechSynthesis）</div>
+          <div class="setting-row-sub">优先匹配英音 en-GB，由点击手势触发</div>
+        </div>
+        <button type="button" class="toggle-btn is-on" id="set-tts">已开启</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">默认音标提示（静音降级）</div>
+          <div class="setting-row-sub">在纯听音翻牌中直接显示音标骨架</div>
+        </div>
+        <button type="button" class="toggle-btn" id="set-ipa-fallback">已关闭</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">句法角色支架</div>
+          <div class="setting-row-sub">铺轨词块显示主/谓/宾/连等小徽标</div>
+        </div>
+        <button type="button" class="toggle-btn is-on" id="set-syntax-roles">已开启</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">结算自动回写 SRS</div>
+          <div class="setting-row-sub">关闭则由你在结算页手动点击回写</div>
+        </div>
+        <button type="button" class="toggle-btn" id="set-auto-srs">已关闭</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">朗读语速</div>
+          <div class="setting-row-sub">听辨困难时切至 0.7x 慢速</div>
+        </div>
+        <select id="set-rate" class="select-ctrl" aria-label="朗读语速">
+          <option value="1">1.0x 正常</option>
+          <option value="0.7">0.7x 慢速</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">竞速模式时长</div>
+          <div class="setting-row-sub">可选 60 / 75 / 90 秒</div>
+        </div>
+        <select id="set-rush-sec" class="select-ctrl" aria-label="竞速时长">
+          <option value="60">60 秒</option>
+          <option value="75">75 秒</option>
+          <option value="90">90 秒</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">界面主题</div>
+          <div class="setting-row-sub">跟随系统或手动锁定浅/深色</div>
+        </div>
+        <select id="set-theme" class="select-ctrl" aria-label="界面主题">
+          <option value="auto">跟随系统</option>
+          <option value="light">暖纸浅色</option>
+          <option value="dark">墨夜深色</option>
+        </select>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">
+          <span>JSON 题库导入（完全离线）</span>
+          <button type="button" class="text-btn" id="btn-export-progress">导出进度</button>
+        </div>
+        <p class="setting-row-sub">支持完整四维对象 <code>{ words, roots, phonics, syntax }</code> 或简化词表数组 <code>[{ word, zh, ipa, synonym, collocation, mnemonic }]</code>。</p>
+        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input type="file" id="import-file-input" accept=".json,application/json" aria-label="选择 JSON 题库文件">
+        </div>
+        <textarea id="import-textarea" class="import-textarea" placeholder='粘贴 JSON，例如：[{"word":"mitigate","zh":"缓解","ipa":"/ˈmɪtɪɡeɪt/","synonym":"lessen","collocation":"mitigate risk","mnemonic":"压下灾害势头"}]'></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary-btn" id="btn-apply-import">校验并导入题库</button>
+          <button type="button" class="secondary-btn" id="btn-clear-import">清空自定义导入</button>
+        </div>
+        <div id="import-status" class="import-status" hidden></div>
+      </div>
+
+      <div class="troubleshoot-box">
+        <strong>iOS 16 音频提示：</strong>若点击发声无反应，请先关闭机身左侧<strong>物理静音开关</strong>（或佩戴耳机）；声波翻牌可随时点击「音标提示」切换为静音降级模式。若 Safari 隐私模式禁用存储，进度将自动降级至内存态保证可玩。
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="secondary-btn" data-close-dialog="dialog-settings">关闭</button>
+    </div>
+  </dialog>
+
+  <!-- 原生模态弹窗 3：玩法与记忆机制帮助 -->
+  <dialog id="dialog-help" closedby="any" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="help-title">玩法指南与记忆闭环</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dialog-help" aria-label="关闭帮助">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ul class="help-list">
+        <li class="help-card"><strong>🧪 词根炼金工坊：</strong>点选或拖入「前缀 + 词根 + 后缀」合成目标雅思词，点亮词根图鉴并顺带记住同源家族；试出隐藏词还能加分。</li>
+        <li class="help-card"><strong>🎧 声波记忆翻牌：</strong>翻牌即朗读，靠耳朵配对同音标/同韵词。静音或地铁环境可开启「音标提示」降级辅助。</li>
+        <li class="help-card"><strong>🚂 句法铺轨：</strong>点选或拖拽词块接通断轨，拼成合语法长短句即可触发小火车通行；放错会在断点轻撞回弹并标绿正确词块。</li>
+        <li class="help-card"><strong>✨ 同义消消乐：</strong>网格消除「雅思词 ↔ 释义 / 搭配 / 学术同义替换」，点英文牌同步朗读，连击提速强化瞬时提取。</li>
+        <li class="help-card"><strong>🔥 无脑玩到全会：</strong>任一题答错会自动进入「回马枪」，隔 2 题再次出现；必须<strong>连续独立答对 2 次</strong>才算真正吃透！</li>
+      </ul>
+      <div class="troubleshoot-box">
+        <strong>抽题优先级：</strong>今日已学 ＞ 到期 SRS ＞ 错题池 ＞ 种子库。<br>
+        <strong>主 App 互通：</strong>与主雅思 App 同源部署时自动只读探测并安全合并 IndexedDB，独立打开则自动回退内置种子库。
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="primary-btn" data-close-dialog="dialog-help">开始刷关</button>
+    </div>
+  </dialog>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="./games-data.js"></script>
+  <script defer src="./games.js"></script>
+</body>
+</html>

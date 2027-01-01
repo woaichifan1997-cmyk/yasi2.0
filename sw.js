@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ielts-pwa-v1.1.1';
+const CACHE_VERSION = 'ielts-pwa-v1.1.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -44,6 +44,13 @@ self.addEventListener('message', (e) => {
   }
 });
 
+function fetchWithTimeout(req, ms) {
+  if (typeof AbortController === 'undefined') return fetch(req);
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -51,23 +58,34 @@ self.addEventListener('fetch', (e) => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
   const isGamesNav = req.mode === 'navigate' && /\/games\.html$/i.test(url.pathname);
+  const isCodeAsset = req.mode === 'navigate' || /\.(html|css|js|json)$/i.test(url.pathname);
+
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
+    if (isCodeAsset) {
+      try {
+        const netResp = await fetchWithTimeout(req, 3000);
+        if (netResp && netResp.ok && netResp.type === 'basic') {
+          await cache.put(isGamesNav ? './games.html' : req, netResp.clone());
+          return netResp;
+        }
+      } catch (err) {}
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      if (req.mode === 'navigate') {
+        const fb = await cache.match(isGamesNav ? './games.html' : './index.html');
+        if (fb) return fb;
+      }
+      return new Response('离线状态下未缓存该资源', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    if (req.mode === 'navigate') {
-      const shell = await cache.match(isGamesNav ? './games.html' : './index.html');
-      if (shell) return shell;
-    }
     try {
       const resp = await fetch(req);
       if (resp && resp.ok && resp.type === 'basic') await cache.put(req, resp.clone());
       return resp;
     } catch (err) {
-      if (req.mode === 'navigate') {
-        const fb = await cache.match(isGamesNav ? './games.html' : './index.html');
-        if (fb) return fb;
-      }
       return new Response('离线状态下未缓存该资源', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   })());

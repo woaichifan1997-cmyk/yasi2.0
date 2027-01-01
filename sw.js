@@ -1,5 +1,17 @@
-const CACHE_VERSION = 'ielts-pwa-v1.0.0';
-const CORE_ASSETS = ['./', './index.html', './style.css', './db.js', './data.js', './app.js', './manifest.json'];
+const CACHE_VERSION = 'ielts-pwa-v1.1.0';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './db.js',
+  './data.js',
+  './app.js',
+  './manifest.json',
+  './games.html',
+  './games.css',
+  './games-data.js',
+  './games.js'
+];
 const OPTIONAL_ASSETS = ['./icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -38,12 +50,13 @@ self.addEventListener('fetch', (e) => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+  const isGamesNav = req.mode === 'navigate' && /\/games\.html$/i.test(url.pathname);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    const hit = await cache.match(req);
+    const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
     if (req.mode === 'navigate') {
-      const shell = await cache.match('./index.html');
+      const shell = await cache.match(isGamesNav ? './games.html' : './index.html');
       if (shell) return shell;
     }
     try {
@@ -52,7 +65,7 @@ self.addEventListener('fetch', (e) => {
       return resp;
     } catch (err) {
       if (req.mode === 'navigate') {
-        const fb = await cache.match('./index.html');
+        const fb = await cache.match(isGamesNav ? './games.html' : './index.html');
         if (fb) return fb;
       }
       return new Response('离线状态下未缓存该资源', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

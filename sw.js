@@ -1,0 +1,61 @@
+const CACHE_VERSION = 'ielts-pwa-v1.0.0';
+const CORE_ASSETS = ['./', './index.html', './style.css', './db.js', './data.js', './app.js', './manifest.json'];
+const OPTIONAL_ASSETS = ['./icon-180.png', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    await cache.addAll(CORE_ASSETS);
+    await Promise.allSettled(OPTIONAL_ASSETS.map(async (u) => {
+      try { const r = await fetch(u); if (r && r.ok) await cache.put(u, r); } catch (err) {}
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => (k !== CACHE_VERSION ? caches.delete(k) : false)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'GET_VERSION') {
+    if (e.ports && e.ports[0]) e.ports[0].postMessage({ version: CACHE_VERSION });
+    else if (e.source && e.source.postMessage) e.source.postMessage({ type: 'VERSION', version: CACHE_VERSION });
+  } else if (d.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    if (req.mode === 'navigate') {
+      const shell = await cache.match('./index.html');
+      if (shell) return shell;
+    }
+    try {
+      const resp = await fetch(req);
+      if (resp && resp.ok && resp.type === 'basic') await cache.put(req, resp.clone());
+      return resp;
+    } catch (err) {
+      if (req.mode === 'navigate') {
+        const fb = await cache.match('./index.html');
+        if (fb) return fb;
+      }
+      return new Response('离线状态下未缓存该资源', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+  })());
+});

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="雅思离线学">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="manifest" href="./manifest.json">
+  <title>首页看板 | 英语与雅思离线学习 PWA</title>
+  <script>
+    (function(){try{var r=localStorage.getItem('ielts_pwa_cfg_v1'),c=r?JSON.parse(r):null,t=c&&c.theme?c.theme:'system',m=document.querySelector('meta[name="color-scheme"]');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);if(m)m.setAttribute('content',t);}else{document.documentElement.removeAttribute('data-theme');if(m)m.setAttribute('content','light dark');}}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a href="#app-main" class="skip-link visually-hidden">跳转到主内容</a>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">雅思离线学</span>
+        <span id="net-status" class="status-pill" aria-live="polite">检测中</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-header-mistakes" class="icon-chip-btn" aria-label="打开艾宾浩斯错题本">错题 <span id="header-mistake-count" class="count-badge is-zero">0</span></button>
+        <button type="button" id="btn-open-settings" class="icon-chip-btn" aria-label="打开设置与备份">设置</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main" tabindex="-1">
+    <div class="card">
+      <h1>正在初始化离线学习库...</h1>
+      <p class="muted">首次启动将写入 48 国际音标、160 核心种子词、56 口语素材与 11 节语法精讲。</p>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主导航">
+    <button type="button" class="nav-btn is-active" data-nav="dashboard" aria-current="page">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>看板</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="ipa">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-6m4 9V6m4 12V6m4 9v-6m4 5v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>音标</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="vocab">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5zM4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>单词</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="speaking">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>口语</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="grammar">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+      <span>语法</span>
+    </button>
+  </nav>
+
+  <dialog id="word-dialog" class="app-dialog" aria-labelledby="word-dialog-title">
+    <div class="dialog-header">
+      <h1 id="word-dialog-title" class="dialog-title">单词详情</h1>
+      <form method="dialog"><button type="submit" value="close" class="btn btn-sm btn-ghost">关闭</button></form>
+    </div>
+    <div id="word-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h1 id="settings-dialog-title" class="dialog-title">设置、离线存储与备份</h1>
+      <form method="dialog"><button type="submit" value="close" class="btn btn-sm btn-ghost">关闭</button></form>
+    </div>
+    <div id="settings-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="app-dialog app-dialog-sm" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-header"><h1 id="confirm-dialog-title" class="dialog-title">确认操作</h1></div>
+    <div class="dialog-body">
+      <p id="confirm-dialog-msg" class="dialog-msg"></p>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" autofocus>取消</button>
+        <button type="submit" value="ok" id="confirm-dialog-ok" class="btn btn-danger">确认</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="./db.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

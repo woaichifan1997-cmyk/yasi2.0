@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>离线图标生成器 | 雅思离线学 PWA</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fb; color: #0f172a; line-height: 1.5; }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #1e3a8a; }
+    .desc { margin: 0 0 16px; color: #475569; font-size: 14px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    button { appearance: none; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 10px; padding: 10px 16px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .card canvas { display: block; max-width: 100%; height: auto; border-radius: 20%; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22); }
+    .meta { font-size: 13px; color: #64748b; }
+    .status { margin-top: 14px; padding: 10px 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; color: #1e40af; font-size: 14px; }
+    .tip { margin-top: 14px; padding: 12px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 13px; color: #334155; }
+    code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PWA 离线图标生成器</h1>
+    <p class="desc">使用原生 Canvas 绘制并导出 <code>icon-180.png</code>、<code>icon-192.png</code>、<code>icon-512.png</code>（无需联网）。</p>
+    <div class="bar"><button type="button" class="primary" id="btn-all">一键导出全部 3 张 PNG</button></div>
+    <div class="grid">
+      <div class="card"><canvas id="c180" width="180" height="180" aria-label="180图标"></canvas><strong>icon-180.png</strong><span class="meta">iOS apple-touch-icon</span><button type="button" data-sz="180">下载 180×180</button></div>
+      <div class="card"><canvas id="c192" width="192" height="192" aria-label="192图标"></canvas><strong>icon-192.png</strong><span class="meta">manifest 标准图标</span><button type="button" data-sz="192">下载 192×192</button></div>
+      <div class="card"><canvas id="c512" width="512" height="512" aria-label="512图标"></canvas><strong>icon-512.png</strong><span class="meta">启动画面高清图标</span><button type="button" data-sz="512">下载 512×512</button></div>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">图标已就绪，点击按钮即可导出 PNG。</div>
+    <div class="tip">将导出的 <code>icon-180.png</code>、<code>icon-192.png</code>、<code>icon-512.png</code> 与 <code>index.html</code>、<code>manifest.json</code>、<code>sw.js</code> 放入同一根目录后再上传托管。</div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      function rr(ctx, x, y, w, h, r) {
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+      }
+      function draw(c) {
+        var s = c.width, u = s / 512, ctx = c.getContext('2d');
+        var bg = ctx.createLinearGradient(0, 0, s, s);
+        bg.addColorStop(0, '#1e3a8a'); bg.addColorStop(0.5, '#1d4ed8'); bg.addColorStop(1, '#4f46e5');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, s, s);
+        var glow = ctx.createRadialGradient(130 * u, 95 * u, 10 * u, 180 * u, 140 * u, 360 * u);
+        glow.addColorStop(0, 'rgba(147,197,253,0.34)'); glow.addColorStop(1, 'rgba(147,197,253,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, s, s);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 22 * u;
+        ctx.beginPath(); ctx.arc(430 * u, 440 * u, 145 * u, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.96)';
+        ctx.beginPath(); ctx.moveTo(256 * u, 154 * u); ctx.quadraticCurveTo(192 * u, 128 * u, 120 * u, 146 * u); ctx.lineTo(120 * u, 258 * u); ctx.quadraticCurveTo(192 * u, 240 * u, 256 * u, 268 * u); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(256 * u, 154 * u); ctx.quadraticCurveTo(320 * u, 128 * u, 392 * u, 146 * u); ctx.lineTo(392 * u, 258 * u); ctx.quadraticCurveTo(320 * u, 240 * u, 256 * u, 268 * u); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = Math.max(2, 6 * u);
+        ctx.beginPath(); ctx.moveTo(256 * u, 156 * u); ctx.lineTo(256 * u, 268 * u); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = Math.max(2, 7 * u); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(116 * u, 276 * u); ctx.quadraticCurveTo(188 * u, 258 * u, 256 * u, 286 * u); ctx.quadraticCurveTo(324 * u, 258 * u, 396 * u, 276 * u); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(318 * u, 134 * u); ctx.lineTo(346 * u, 134 * u); ctx.lineTo(346 * u, 198 * u); ctx.lineTo(332 * u, 184 * u); ctx.lineTo(318 * u, 198 * u); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 ' + Math.round(92 * u) + 'px -apple-system, "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText('IELTS', 256 * u, 348 * u);
+        ctx.fillStyle = 'rgba(255,255,255,0.2)'; rr(ctx, 150 * u, 400 * u, 212 * u, 54 * u, 27 * u); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1, 2.5 * u); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(30 * u) + 'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('离线学习', 256 * u, 428 * u);
+      }
+      var sizes = [180, 192, 512], map = {}, st = document.getElementById('status');
+      sizes.forEach(function (sz) { var c = document.getElementById('c' + sz); draw(c); map[sz] = c; });
+      function save(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+      function exp(sz) {
+        var c = map[sz], name = 'icon-' + sz + '.png';
+        if (c.toBlob) {
+          c.toBlob(function (b) {
+            if (!b) { save(c.toDataURL('image/png'), name); return; }
+            var u = URL.createObjectURL(b); save(u, name); setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+            st.textContent = '已导出 ' + name;
+          }, 'image/png');
+        } else { save(c.toDataURL('image/png'), name); st.textContent = '已导出 ' + name; }
+      }
+      document.querySelectorAll('button[data-sz]').forEach(function (b) { b.addEventListener('click', function () { exp(Number(this.getAttribute('data-sz'))); }); });
+      document.getElementById('btn-all').addEventListener('click', function () {
+        sizes.forEach(function (sz, i) { setTimeout(function () { exp(sz); if (i === 2) st.textContent = '已依次导出 3 张 PNG 图标。'; }, i * 350); });
+      });
+    })();
+  </script>
+</body>
+</html>
